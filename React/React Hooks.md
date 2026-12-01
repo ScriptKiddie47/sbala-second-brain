@@ -53,6 +53,7 @@ export default App;
 ```
 
 1. Things to Note : https://react.dev/reference/react/useState#caveats
+2. Typescript Safe useState : `const [taskList, setTaskList] = useState<CuelloTask[]>([]);`
 
 ## WHY CALLING A SETTER IN JSX CAUSES "Too many re-renders"
 
@@ -275,3 +276,159 @@ export default Sidebar;
     2. Components that call `useContext` re-render when the `value` changes.
     3. `createContext(null)` is the default, used only when a component has no `Provider` above it.
     4. Use context for data many components need, like the current user or theme. For one or two levels of props, passing props directly is simpler.
+
+
+## USE MEMO
+
+1. `useMemo` is a React Hook that lets you cache the result of a calculation between re-renders.
+2. In React to update state - Lets say
+
+```tsx
+import { useState } from "react";
+function App() {
+  const [count, setCount] = useState(0);
+  return (
+    <div>
+      <button onClick={() => setCount(count + 1)}>Increment</button>
+    </div>
+  );
+}
+export default App;
+```
+
+1. We we click on the button we actually render the entire component. So just to update the app state based on `count` using `setCount()`. We render the entire thing. 
+2. Lets have have something that's problematic 
+
+```tsx
+import { useState, useMemo } from "react";
+import { initialItems } from "./Utils";
+
+function App() {
+  const [count, setCount] = useState(0);
+  const [items] = useState(initialItems);
+  const selectedItem = items.find((item) => {
+    console.log(item.id);
+    return item.isSelected;
+  });
+  return (
+    <div>
+      <h1>Count: {count}</h1>
+      <h1>Selected Item : {selectedItem?.id}</h1>
+      <button onClick={() => setCount(count + 1)}>Increment</button>
+    </div>
+  );
+}
+export default App;
+
+const initialItems = new Array(10_000).fill(0).map((_, i) => {
+  return {
+    id: i,
+    isSelected: i === 9999,
+  };
+});
+
+export { initialItems };
+```
+
+1. If you look at the console -> The log statement is printed every time and it slows down the entire process. Lets now use `useMemo`  
+
+```tsx
+ const selectedItem = useMemo(() => {
+    return items.find((item) => {
+      console.log(item.id);
+      return item.isSelected;
+    });
+  }, [items]);
+```
+
+1. The above code is run once. As long as nothing in the dependency array changes.
+
+#### MEMO - Not a Hook
+
+1. Wrap a component in `memo` to get a _memoized_ version of that component. This memoized version of your component will usually not be re-rendered when its parent component is re-rendered as long as its props have not changed. But React may still re-render it: memoization is a performance optimization, not a guarantee.
+
+```tsx
+import { memo } from "react";
+
+function Footer(){
+    console.log(`Footer reloaded`)
+    return <p>Footer</p>
+}
+export default memo(Footer);
+```
+
+1. https://react.dev/reference/react/memo
+
+
+
+#### USE CALLBACK
+
+1. IN REACT FUNCTION ARE DIFFERENT ON EVERY RENDER BY DEFAULT - EVEN IF NOTHING CHANGES
+2. Lets have 2 components - App,Search. App component has a list that we can shuffle or search through
+
+```tsx
+import { useState } from 'react';
+import UserSearch from './components/UserSearch';
+import { shuffle } from 'lodash';
+
+function App() {
+    const userListSeed = ['John', 'Alex', 'George', 'Simon', 'James'];
+    const [userList, setUserList] = useState(userListSeed);
+    const [username, setUsername] = useState('');
+
+    function handleOnChange(event: React.ChangeEvent<HTMLInputElement>): void {
+        setUsername(event.target.value);
+        console.log(event.target.value);
+        if (event.target.value.length > 0) {
+            const userListModified = userList.filter((user) => {
+                return user.includes(event.target.value);
+            });
+            setUserList(userListModified);
+        } else {
+            setUserList(userListSeed);
+        }
+    }
+    function handleOnClick() {
+        setUserList(shuffle(userListSeed));
+    }
+    return (
+        <div>
+            <button onClick={handleOnClick}>Shuffle</button>
+            <UserSearch name={username} onChange={handleOnChange} />
+            <ol>
+                {userList.map((user) => {
+                    return <li key={user}>{user}</li>;
+                })}
+            </ol>
+        </div>
+    );
+}
+export default App;
+
+//UserSearchProps.tsx
+
+import { memo } from 'react';
+
+interface UserSearchProps {
+    name: string;
+    onChange: (event: React.ChangeEvent<HTMLInputElement>) => void;
+}
+
+function UserSearch(props: UserSearchProps) {
+    console.log(`UserSearch Component Rendered`);
+    return (
+        <div>
+            <input
+                onChange={props.onChange}
+                type="text"
+                placeholder="Enter user name"
+                value={props.name}
+            />
+        </div>
+    );
+}
+export default memo(UserSearch);
+
+```
+
+1. When we use the Search Function - We see and expect the `UserSearch` component to re-render. However when we use the shuffle function we observe the `UserSearch` still gets re-rendered.

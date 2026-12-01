@@ -42,11 +42,19 @@ export default App;
 #### Event Types
 
 ```tsx
- function handleChange(event: React.ChangeEvent<HTMLInputElement>){
+function handleChange(event: React.ChangeEvent<HTMLInputElement>){ // Input Element in Form
         setPersonBio(event.target.value);
     }
-function handleSubmit(event: React.SubmitEvent<HTMLFormElement>) {
+function handleSubmit(event: React.SubmitEvent<HTMLFormElement>) { // Form Submit 
         event.preventDefault();
     }
+    
+ function handleTaskStatusOnChange( event: React.ChangeEvent<HTMLSelectElement>) { // Select(Drop Down) Input Element in Form
+    setTaskStatusText(event.target.value);
+	} 
+ function handleDeleteOnClick(event: React.MouseEvent<HTMLElement>) { // Button Click
+        console.log(event);
+	}
 ```
 
+``

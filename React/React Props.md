@@ -62,3 +62,44 @@ function Card({ contact }) {
 ```
 
 > Pitfall: props are read-only. Never do `props.name = "X"` inside the child. Derive new values instead: `const displayName = props.name.toUpperCase()`.
+
+#### 4. TS PROPS
+
+```tsx
+import { useState } from 'react';
+import UserSearch from './components/UserSearch';
+
+function App() {
+    const [username, setUsername] = useState('');
+    function handleOnChange(event: React.ChangeEvent<HTMLInputElement>) : void{
+		// Code
+    }
+    return (
+        <div>
+            <UserSearch name={username} onChange={handleOnChange} />
+        </div>
+    );
+}
+export default App;
+
+// UserSearch.tsx Consumer of Prop
+
+import { memo } from "react";
+interface UserSearchProps {
+    name: string
+    onChange: (event: React.ChangeEvent<HTMLInputElement>) => void
+}
+function UserSearch(props: UserSearchProps){
+    return
+        <div>
+            <input
+                onChange={props.onChange}
+                type="text"
+                placeholder="Enter user name"
+                value={props.name}
+            />
+        </div>
+}
+export default memo(UserSearch);
+
+```

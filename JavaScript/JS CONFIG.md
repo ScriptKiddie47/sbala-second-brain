@@ -33,7 +33,8 @@ Install prettier plugin. Set is as default .Create a folder -> `.vscode` -> Crea
 ```json
 {
   "editor.defaultFormatter": "esbenp.prettier-vscode",
-  "editor.formatOnSave": true
+  "editor.formatOnSave": true,
+  "editor.fontLigatures": true
 }
 ```
 

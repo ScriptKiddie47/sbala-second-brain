@@ -64,6 +64,10 @@ Attributes are camelCase in JSX. For example [`contenteditable`](https://develop
 
 Note: `class` becomes `className`.
 
+#### CSS Conditional Rendering
+
+1. [[React Router#NavLink]] - See example here -  `className={({ isActive }) => (isActive ? "active" : undefined)}`
+
 ### Inline CSS
 
 First `{}` enters JS, second `{}` is the style object:
